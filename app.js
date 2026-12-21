@@ -1,3 +1,4 @@
+
 const STATUS_LABELS = {
   todo: "To do",
   in_progress: "In progress",
@@ -40,29 +41,21 @@ function renderRow(item, today, people) {
   return `
     <tr class="${done ? "is-done" : ""}">
       <td class="id">${escapeHtml(item.id)}</td>
-
       <td class="title">${escapeHtml(item.title)}</td>
-
       <td class="client">${escapeHtml(item.client)}</td>
-
       <td class="brand-cell">${escapeHtml(item.brand)}</td>
-
       <td class="type">${escapeHtml(item.type)}</td>
-
       <td>
-        <span class="status ${item.status}">
-          ${STATUS_LABELS[item.status] || item.status}
+        <span class="status ${escapeHtml(item.status)}">
+          ${escapeHtml(STATUS_LABELS[item.status] || item.status)}
         </span>
       </td>
-
       <td>
-        <span class="priority ${item.priority}">
+        <span class="priority ${escapeHtml(item.priority)}">
           ${escapeHtml(item.priority)}
         </span>
       </td>
-
       <td class="owners">${escapeHtml(owners)}</td>
-
       <td class="due ${overdue ? "is-overdue" : ""}">
         ${formatDue(item.due)}
       </td>
@@ -88,7 +81,7 @@ async function main() {
     const people = peopleData.people;
     let items = workData.items;
 
-    // Used to check the overloaded state with 5x data.
+    // Overloaded state: 5x original data
     const params = new URLSearchParams(window.location.search);
 
     if (params.get("stress") === "5") {
@@ -100,29 +93,33 @@ async function main() {
       ).flat();
     }
 
-    const clients = peopleData.clients.map((client) => client.name);
+    const clients = peopleData.clients.map(
+      (client) => client.name
+    );
 
     document.getElementById("subtitle").textContent =
       `${items.length} items across ${clients.length} clients`;
 
-    document.getElementById("client-links").innerHTML = clients
-      .map((client) =>
+    document.getElementById("client-links").innerHTML =
+      clients.map((client) =>
         `<a class="nav-link" href="#">${escapeHtml(client)}</a>`
-      )
-      .join("");
+      ).join("");
 
     const searchInput = document.getElementById("search");
     const statusFilter = document.getElementById("status-filter");
-    const priorityFilter = document.getElementById("priority-filter");
+    const rows = document.getElementById("rows");
+    const emptyState = document.getElementById("empty-state");
 
     function renderItems() {
       const search = searchInput.value.trim().toLowerCase();
       const status = statusFilter.value;
-      const priority = priorityFilter.value;
 
       const filteredItems = items.filter((item) => {
         const ownerNames = item.owners.map((initials) => {
-          const person = people.find((p) => p.initials === initials);
+          const person = people.find(
+            (p) => p.initials === initials
+          );
+
           return person ? person.name : initials;
         }).join(" ");
 
@@ -136,37 +133,46 @@ async function main() {
         ].join(" ").toLowerCase();
 
         const matchesSearch = searchableText.includes(search);
-        const matchesStatus = status === "all" || item.status === status;
-        const matchesPriority =
-          priority === "all" || item.priority === priority;
+        const matchesStatus =
+          status === "all" || item.status === status;
 
-        return matchesSearch && matchesStatus && matchesPriority;
+        return matchesSearch && matchesStatus;
       });
 
-      document.getElementById("rows").innerHTML = filteredItems
+      rows.innerHTML = filteredItems
         .map((item) => renderRow(item, today, people))
         .join("");
 
-      document.getElementById("result-count").textContent =
-        `Showing ${filteredItems.length} of ${items.length} items`;
-
-      document.getElementById("empty-state").hidden =
-        filteredItems.length !== 0;
+      emptyState.hidden = filteredItems.length !== 0;
     }
 
     searchInput.addEventListener("input", renderItems);
     statusFilter.addEventListener("change", renderItems);
-    priorityFilter.addEventListener("change", renderItems);
+
+    // Light and dark theme
+    const themeToggle = document.getElementById("theme-toggle");
+
+    themeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+
+      themeToggle.textContent =
+        document.body.classList.contains("dark")
+          ? "Light mode"
+          : "Dark mode";
+    });
 
     renderItems();
+
   } catch (error) {
     console.error(error);
 
     document.getElementById("subtitle").textContent =
       "Unable to load work items.";
 
-    document.getElementById("empty-state").hidden = false;
-    document.getElementById("empty-state").textContent =
+    const emptyState = document.getElementById("empty-state");
+
+    emptyState.hidden = false;
+    emptyState.textContent =
       "There was a problem loading the data. Please check the data files.";
   }
 }
