@@ -1,58 +1,66 @@
-# Frontend assignment: "What do I do first?"
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+# Frontend Assignment – All Work
 
-![The starting screen](docs/starting-screen.png)
+A redesigned All Work screen for a production studio's work tracker. The goal is to make important tasks easier to identify without changing the overall simplicity of the original workspace.
 
-All names, clients and brands in this repo are made up.
+## The 3 Important Questions
 
-## Your task
+1. **What needs my attention first?**  
+   Identify overdue, blocked and urgent tasks quickly.
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+2. **What is waiting for the client?**  
+   Find tasks currently in client review.
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
+3. **What is due next?**  
+   Check upcoming deadlines and see who is responsible for each task.
 
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
+## Design Decisions
 
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
+- Kept the original workspace layout, sidebar and table structure.
+- Kept important task information such as title, client, brand, type, status, priority, owners and due date.
+- Added search and status filtering to find work quickly.
+- Made sidebar links filter tasks by category and client.
+- Used visual indicators for task status, priority and overdue dates.
+- Kept completed tasks visually quieter to make active work easier to scan.
+- Added light and dark themes.
+- Made the table horizontally scrollable on smaller screens.
 
-**Time:** about 5 hours in total. Take up to 5 days.
+## Project Structure
 
-**AI tools are allowed.** Add a short note on how you used them.
-
-## Run it
-
-No install needed. From this folder:
-
-```bash
-python3 -m http.server 8000
-# or: npx serve .
+```text
+wyrd-frontend-assignment/
+├── index.html
+├── styles.css
+├── app.js
+├── README.md
+└── data/
+    ├── work-items.json
+    ├── people-and-clients.json
+    └── people.json
 ```
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
+## Running the Project
 
-## The data
+You can run the project locally using:
 
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
+```bash
+npx serve .
+```
 
-You may add fields if your design needs them; say which and why.
+Open the local URL shown in the terminal.
 
-## How to submit
+## Testing the Different States
 
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
+- **Normal:** Open the main local URL to view the original 50 work items.
+- **Empty:** Search for a word that does not match any task.
+- **Overloaded:** Add `?stress=5` to the URL to display 250 work items.
 
-## What we look at
+Example:
 
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+```text
+http://localhost:3000/?stress=5
+```
+
+## AI Tools
+
+AI tools were used to help with code implementation, debugging and reviewing the design decisions. The final code was tested and adjusted in VS Code.
