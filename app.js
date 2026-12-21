@@ -67,7 +67,7 @@ async function main() {
   try {
     const [workResponse, peopleResponse] = await Promise.all([
       fetch("./data/work-items.json"),
-      fetch("./data/people.json"),
+fetch("./data/people-and-clients.json"),
     ]);
 
     if (!workResponse.ok || !peopleResponse.ok) {
